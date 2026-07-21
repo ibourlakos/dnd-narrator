@@ -62,7 +62,7 @@ they answer different questions ("what kind of change is this" vs. "how far alon
 | Acceptance criteria | Issue body, as GitHub task-list checkboxes (`- [ ]`) — these drive the tests |
 | Sequencing / dependencies across issues | **GitHub Projects (v2)** board, one row per issue, custom fields for `Phase` and `Blocked by` |
 | Brainstorming / exploration | **GitHub Projects (v2) draft issues**, `Status: Exploring` → `Status: Settling` on the same board (see [Discovery path](#a-discovery-path)) |
-| Architecture decisions | `docs/architecture.md` + `docs/architecture/adr/<NNNN>-<slug>.md` (lightweight ADRs) |
+| Architecture decisions | `docs/architecture.md` + `docs/architecture/adr/<NNNN>-<slug>.md` ([MADR](https://adr.github.io/madr/) format, plain files, no separate tool) |
 | Context / prompt schema registry | `docs/architecture/context-schema.md` |
 | Branch naming, commit conventions | [docs/git-policy.md](git-policy.md) |
 | Legal / license policy | `docs/legal.md` (created on first Legal gate trigger) |
@@ -236,8 +236,9 @@ Wizards of the Coast's Open Gaming License / Creative Commons terms before inclu
 
 **Trigger:** Modifies a shared interface, spans more than two modules, or affects the
 chat/DM pipeline end-to-end (frontend ↔ API ↔ LLM ↔ persistence).
-**Action:** Discuss and update `docs/architecture.md` (and add an ADR under
-`docs/architecture/adr/` for any decision with lasting consequences) before writing any code.
+**Action:** Discuss and update `docs/architecture.md` (and add an ADR in
+[MADR](https://adr.github.io/madr/) format under `docs/architecture/adr/` for any decision
+with lasting consequences) before writing any code.
 
 **Data gate:** Any schema/migration in this branch must leave a full reset-and-reseed cycle
 exiting 0 before the Verify phase begins. Review dev seed/fixture data: any new table,
