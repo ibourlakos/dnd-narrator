@@ -1,9 +1,11 @@
 # Architecture
 
-Status: v1 stack decided (this ADR set); no code written yet. Context/prompt schema
-(`docs/architecture/context-schema.md`) is a separate, not-yet-triggered gate — see
-[ADR 0003](architecture/adr/0003-llm-integration-anthropic-direct.md) for how the LLM
-integration point is scoped without it.
+Status: v1 stack decided (this ADR set). `api` skeleton (FastAPI + docker-compose runtime) and
+the initial DB schema (`users`, `campaigns`, `sessions`, `chat_messages`) are implemented —
+see [docs/architecture/context-schema.md](architecture/context-schema.md) for what's stored
+and how it's injected into DM prompts. No chat/DM logic, RAG, or LLM integration exists yet —
+see [ADR 0003](architecture/adr/0003-llm-integration-anthropic-direct.md) for how that
+integration point is scoped for later.
 
 ## Component diagram
 

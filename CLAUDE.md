@@ -11,14 +11,27 @@ built partly as a vehicle for sharpening AI-assisted development, backend AI eng
 
 ## Status
 
-This repository is in its initial bootstrap phase — no source tree, framework, or tooling
-has been chosen yet. When code is added, update this file with:
+v1 stack decided (see [docs/architecture.md](docs/architecture.md) and its ADRs). Implemented
+so far: the `api` skeleton (FastAPI + docker-compose runtime) and the initial DB schema
+(`users`, `campaigns`, `sessions`, `chat_messages` — see
+[docs/architecture/context-schema.md](docs/architecture/context-schema.md)). No chat UI,
+DM/session logic, or RAG pipeline yet.
 
-- Chosen stack (frontend framework, backend framework/language, datastore, LLM provider/SDK)
-- Build, lint, test, and run commands
-- Directory/module layout and where key concerns live (chat UI, DM/session logic, world-state
-  storage, prompt templates, RAG/retrieval pipeline)
-- Any project-specific conventions or constraints
+- **Build/run:** `docker compose up --build` — boots `api` (FastAPI, port 8000) and `db`
+  (Postgres + pgvector).
+- **Everything runs in Docker — never install Python (or any future toolchain) locally.**
+  Every command, including quick one-off checks, goes through
+  `docker compose run --rm api <command>`, e.g.:
+  - Tests: `docker compose run --rm api pytest`
+  - Migrations: `docker compose run --rm api alembic upgrade head`
+  - Reset + reseed dev data: `docker compose run --rm api python -m dnd_narrator.db.scripts.reset`
+- **Lint/type-check:** not yet chosen — the `precommit` command in
+  [docs/testing.md](docs/testing.md) is still a placeholder pending that decision.
+- **Directory layout:** `dnd_narrator/` is the Python package — `main.py` (FastAPI app),
+  `db/` (SQLAlchemy models, Alembic migrations, seed/reset scripts). `tests/` mirrors it.
+- Copy `.env.example` to `.env` before running `docker compose` — the `api` service runs as
+  your host UID/GID (`DOCKER_UID`/`DOCKER_GID`, default 1000) so files it writes into the
+  bind-mounted source tree aren't root-owned.
 
 ## Role and posture
 
