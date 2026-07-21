@@ -54,14 +54,14 @@ they answer different questions ("what kind of change is this" vs. "how far alon
 
 ---
 
-## Where things live (GitHub-native, not local files)
+## Where things live
 
 | Concept | Lives in |
 |---|---|
 | Issues (feature, bug, discovery, hotfix follow-up) | **GitHub Issues**, one label per type: `type:feature`, `type:bug`, `type:discovery`, `type:hotfix`, `type:docs` |
 | Acceptance criteria | Issue body, as GitHub task-list checkboxes (`- [ ]`) — these drive the tests |
 | Sequencing / dependencies across issues | **GitHub Projects (v2)** board, one row per issue, custom fields for `Phase` and `Blocked by` |
-| Brainstorming / exploration | **GitHub Projects (v2) draft issues**, `Status: Exploring` → `Status: Settling` on the same board (see [Discovery path](#a-discovery-path)) — no local file, no separate board |
+| Brainstorming / exploration | **GitHub Projects (v2) draft issues**, `Status: Exploring` → `Status: Settling` on the same board (see [Discovery path](#a-discovery-path)) |
 | Architecture decisions | `docs/architecture.md` + `docs/architecture/adr/<NNNN>-<slug>.md` (lightweight ADRs) |
 | Context / prompt schema registry | `docs/architecture/context-schema.md` |
 | Branch naming, commit conventions | [docs/git-policy.md](git-policy.md) |
@@ -69,18 +69,17 @@ they answer different questions ("what kind of change is this" vs. "how far alon
 | Testing policy | `docs/testing.md` (created once the stack is chosen) |
 
 Rationale: GitHub Issues/Projects give you search, labels, milestones, linked PRs, and
-automation for free — no reason to hand-roll that in `docs/issues/*.md` the way a purely
-local-first repo might. Brainstorming lives on the same Project board as everything else,
-as draft issues, rather than a second board or a local file — one place to look for "what's
-in flight," and draft issues convert to real issues in place once they're crisp enough.
+automation for free. Brainstorming lives on the same Project board as everything else, as
+draft issues, rather than a second board — one place to look for "what's in flight," and
+draft issues convert to real issues in place once they're crisp enough.
 
 ---
 
 ## [A] Discovery path
 
 Use a draft issue on the Project board when the problem is too wide or ambiguous to scope
-into a real issue yet. No local file, no separate board — it lives on the same board as
-everything else, just in an earlier status.
+into a real issue yet. No separate board — it lives on the same board as everything else,
+just in an earlier status.
 
 | Step | Action | Commit |
 |---|---|---|
@@ -301,8 +300,8 @@ context/prompt schema, or testing policy.
 ## [E] Work Package subflow (GitHub Projects)
 
 A work package is a themed cluster of GitHub Issues, tracked as a **GitHub Project (v2)**
-board rather than a local file. The board sits *above* the per-issue workflow — it tells you
-which issue to pick up next and what it depends on.
+board. The board sits *above* the per-issue workflow — it tells you which issue to pick up
+next and what it depends on.
 
 **Board:** [github.com/users/ibourlakos/projects/2](https://github.com/users/ibourlakos/projects/2)
 
