@@ -36,6 +36,22 @@ development (Claude Code skills, subagents, MCP).
 
 The decision gates (Legal, Architecture, Discovery, Context/Prompt Schema) apply to paths A, B, and C. A Hotfix is by definition too small to trigger them.
 
+**Path vs. Status — two different axes, don't conflate them:**
+
+- **Path (A–G)** is *what type of work an item is* — the same classification as the
+  `type:feature`/`type:bug`/`type:discovery`/`type:hotfix`/`type:docs` issue labels, fixed
+  for its whole life. "This is a Bugfix" doesn't change. It is not a release or deploy state.
+- **Status** is *where an item currently sits on the Project board* (see [Board
+  shape](#board-shape)), and moves constantly: `Exploring → Settling → Backlog → Ready →
+  In Progress → In Review → Done`.
+
+They don't map 1:1. A Feature-path item passes through five statuses (`Backlog` → `Done`); a
+Discovery-path item only ever sees `Exploring`/`Settling`. Hotfix and Docs-fix items often
+skip the board entirely — no issue, no status. Work Package and Escalation aren't things an
+item passes through at all; they're operations *on* the board (grouping issues, demoting an
+item back to `Exploring`). Don't try to derive Status values from the path table above —
+they answer different questions ("what kind of change is this" vs. "how far along is it").
+
 ---
 
 ## Where things live (GitHub-native, not local files)
@@ -287,6 +303,8 @@ context/prompt schema, or testing policy.
 A work package is a themed cluster of GitHub Issues, tracked as a **GitHub Project (v2)**
 board rather than a local file. The board sits *above* the per-issue workflow — it tells you
 which issue to pick up next and what it depends on.
+
+**Board:** [github.com/users/ibourlakos/projects/2](https://github.com/users/ibourlakos/projects/2)
 
 ### Board shape
 
