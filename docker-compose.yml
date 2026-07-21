@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-dnd_narrator}
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dnd} -d ${POSTGRES_DB:-dnd_narrator}"]
       interval: 5s
@@ -15,9 +16,15 @@ services:
 
   api:
     build: .
+    user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
+    volumes:
+      - .:/app
     depends_on:
       db:
         condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dnd}:${POSTGRES_PASSWORD:-dnd}@db:5432/${POSTGRES_DB:-dnd_narrator}
+      TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dnd}:${POSTGRES_PASSWORD:-dnd}@db:5432/${POSTGRES_DB:-dnd_narrator}_test
     ports:
       - "${API_PORT:-8000}:8000"
 
