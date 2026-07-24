@@ -1,13 +1,16 @@
 # Testing Policy
 
-Status: stack chosen (see [docs/architecture.md](architecture.md)); Layer 2 filled in as of
-the initial DB schema work. Layer 1, Layer 3, and the full `precommit` command are still
-placeholders — fill in as their own triggers land (frontend code, domain logic, and a
-lint/type-check tool choice respectively).
+Status: stack chosen (see [docs/architecture.md](architecture.md)); Layers 1 and 2 filled in.
+Layer 3 and the full `precommit` command are still placeholders — fill in as their own
+triggers land (frontend code, and a lint/type-check tool choice, respectively).
 
 Per the workflow's [Red/Green/Refactor phases](workflow.md#red-phase--write-tests-first):
 
-- **Layer 1** (pure domain logic): not yet chosen — no domain logic exists yet.
+- **Layer 1** (pure domain logic): **pytest**, same as Layer 2 — no separate framework needed
+  since it's the same language and toolchain, just plain functions/objects with no DB or
+  network involved. No domain logic exists yet (rules engine, world-state transforms, prompt
+  builders, parsers), so no test files exist under this layer yet either — this just states
+  the framework ahead of the first one landing.
 - **Layer 2** (service/API layer): **pytest**, run against a real Postgres — no mocking of the
   database. This project explicitly avoids mock/prod divergence risk for anything DB-shaped.
   - `TEST_DATABASE_URL` points at a separate `dnd_narrator_test` database, created once via
