@@ -1,61 +1,56 @@
-from sqlalchemy import inspect, select
+import pytest
+from sqlalchemy import Engine, inspect, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from dnd_narrator.db.models import Campaign, ChatMessage
+from dnd_narrator.db.models import Campaign, ChatMessage, User
 from dnd_narrator.db.models import Session as GameSession
-from dnd_narrator.db.models import User
 
 
-def _make_user(db_session, username="dm-fan"):
+def _make_user(db_session: Session, username: str = "dm-fan") -> User:
     user = User(username=username)
     db_session.add(user)
     db_session.flush()
     return user
 
 
-def _make_campaign(db_session, owner):
+def _make_campaign(db_session: Session, owner: User) -> Campaign:
     campaign = Campaign(owner_id=owner.id, name="Lost Mine", setting_notes="A quiet village.")
     db_session.add(campaign)
     db_session.flush()
     return campaign
 
 
-def _make_session(db_session, campaign):
+def _make_session(db_session: Session, campaign: Campaign) -> GameSession:
     game_session = GameSession(campaign_id=campaign.id)
     db_session.add(game_session)
     db_session.flush()
     return game_session
 
 
-def test_username_uniqueness_enforced(db_session):
+def test_username_uniqueness_enforced(db_session: Session) -> None:
     _make_user(db_session, username="dupe")
     db_session.add(User(username="dupe"))
-    try:
+    with pytest.raises(IntegrityError):
         db_session.flush()
-        assert False, "expected IntegrityError on duplicate username"
-    except IntegrityError:
-        db_session.rollback()
+    db_session.rollback()
 
 
-def test_campaign_requires_owning_user(db_session):
+def test_campaign_requires_owning_user(db_session: Session) -> None:
     db_session.add(Campaign(owner_id=None, name="Orphan Campaign"))
-    try:
+    with pytest.raises(IntegrityError):
         db_session.flush()
-        assert False, "expected IntegrityError for missing owner_id"
-    except IntegrityError:
-        db_session.rollback()
+    db_session.rollback()
 
 
-def test_session_requires_campaign(db_session):
+def test_session_requires_campaign(db_session: Session) -> None:
     db_session.add(GameSession(campaign_id=None))
-    try:
+    with pytest.raises(IntegrityError):
         db_session.flush()
-        assert False, "expected IntegrityError for missing campaign_id"
-    except IntegrityError:
-        db_session.rollback()
+    db_session.rollback()
 
 
-def test_chat_message_role_check_constraint_rejects_invalid_role(db_session):
+def test_chat_message_role_check_constraint_rejects_invalid_role(db_session: Session) -> None:
     user = _make_user(db_session)
     campaign = _make_campaign(db_session, user)
     game_session = _make_session(db_session, campaign)
@@ -63,14 +58,12 @@ def test_chat_message_role_check_constraint_rejects_invalid_role(db_session):
     db_session.add(
         ChatMessage(session_id=game_session.id, role="wizard", content="I cast fireball")
     )
-    try:
+    with pytest.raises(IntegrityError):
         db_session.flush()
-        assert False, "expected IntegrityError for invalid role"
-    except IntegrityError:
-        db_session.rollback()
+    db_session.rollback()
 
 
-def test_chat_messages_ordered_by_seq_not_created_at(db_session):
+def test_chat_messages_ordered_by_seq_not_created_at(db_session: Session) -> None:
     user = _make_user(db_session)
     campaign = _make_campaign(db_session, user)
     game_session = _make_session(db_session, campaign)
@@ -95,7 +88,7 @@ def test_chat_messages_ordered_by_seq_not_created_at(db_session):
     assert [row.content for row in rows] == expected_order
 
 
-def test_deleting_user_cascades_to_campaigns_sessions_and_messages(db_session):
+def test_deleting_user_cascades_to_campaigns_sessions_and_messages(db_session: Session) -> None:
     user = _make_user(db_session)
     campaign = _make_campaign(db_session, user)
     game_session = _make_session(db_session, campaign)
@@ -107,8 +100,7 @@ def test_deleting_user_cascades_to_campaigns_sessions_and_messages(db_session):
 
     assert db_session.scalar(select(Campaign).where(Campaign.owner_id == user.id)) is None
     assert (
-        db_session.scalar(select(GameSession).where(GameSession.campaign_id == campaign.id))
-        is None
+        db_session.scalar(select(GameSession).where(GameSession.campaign_id == campaign.id)) is None
     )
     assert (
         db_session.scalar(select(ChatMessage).where(ChatMessage.session_id == game_session.id))
@@ -116,7 +108,7 @@ def test_deleting_user_cascades_to_campaigns_sessions_and_messages(db_session):
     )
 
 
-def test_users_table_has_no_credential_columns(engine):
+def test_users_table_has_no_credential_columns(engine: Engine) -> None:
     columns = {col["name"] for col in inspect(engine).get_columns("users")}
     credential_like = {"password", "password_hash", "hashed_password", "secret", "token"}
     assert columns.isdisjoint(credential_like)
