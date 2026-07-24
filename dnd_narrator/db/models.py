@@ -63,9 +63,7 @@ class ChatMessage(Base):
     session_id: Mapped[uuid.UUID] = mapped_column(
         UUID, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False
     )
-    seq: Mapped[int] = mapped_column(
-        BigInteger, Identity(always=True), unique=True, nullable=False
-    )
+    seq: Mapped[int] = mapped_column(BigInteger, Identity(always=True), unique=True, nullable=False)
     role: Mapped[str] = mapped_column(String(8), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.clock_timestamp())

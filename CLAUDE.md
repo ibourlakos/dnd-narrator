@@ -25,8 +25,8 @@ DM/session logic, or RAG pipeline yet.
   - Tests: `docker compose run --rm api pytest`
   - Migrations: `docker compose run --rm api alembic upgrade head`
   - Reset + reseed dev data: `docker compose run --rm api python -m dnd_narrator.db.scripts.reset`
-- **Lint/type-check:** not yet chosen — the `precommit` command in
-  [docs/testing.md](docs/testing.md) is still a placeholder pending that decision.
+  - Precommit (lint + format + type-check + test): see
+    [docs/testing.md](docs/testing.md#precommit)
 - **Directory layout:** `dnd_narrator/` is the Python package — `main.py` (FastAPI app),
   `db/` (SQLAlchemy models, Alembic migrations, seed/reset scripts). `tests/` mirrors it.
 - Copy `.env.example` to `.env` before running `docker compose` — the `api` service runs as

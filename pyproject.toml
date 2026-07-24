@@ -14,6 +14,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "ruff>=0.7",
+    "mypy>=1.13",
 ]
 
 [build-system]
@@ -22,3 +24,17 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["dnd_narrator*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["dnd_narrator/db/migrations/versions/"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+exclude = ["dnd_narrator/db/migrations/versions/"]

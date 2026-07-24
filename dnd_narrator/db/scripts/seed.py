@@ -4,9 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as OrmSession
 
 from dnd_narrator.db.engine import SessionLocal
-from dnd_narrator.db.models import Campaign, ChatMessage
+from dnd_narrator.db.models import Campaign, ChatMessage, User
 from dnd_narrator.db.models import Session as GameSession
-from dnd_narrator.db.models import User
 
 
 def _get_or_create_user(db: OrmSession, username: str) -> User:
@@ -29,7 +28,9 @@ def _get_or_create_campaign(db: OrmSession, owner: User, name: str, setting_note
     return campaign
 
 
-def _seed_session_with_messages(db: OrmSession, campaign: Campaign, messages: list[tuple[str, str]]) -> None:
+def _seed_session_with_messages(
+    db: OrmSession, campaign: Campaign, messages: list[tuple[str, str]]
+) -> None:
     existing = db.scalar(select(GameSession).where(GameSession.campaign_id == campaign.id))
     if existing is not None:
         return  # campaign already has a session — assume already seeded
