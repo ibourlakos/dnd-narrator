@@ -35,4 +35,7 @@ guidance.
 
 ## Status
 
-Early bootstrap — architecture and tech stack are not yet decided.
+v1 stack decided (see [docs/architecture.md](docs/architecture.md) and its ADRs). Implemented
+so far: the `api` skeleton (FastAPI + docker-compose runtime) and the initial DB schema
+(`users`, `campaigns`, `sessions`, `chat_messages`). No chat UI, DM/session logic, or RAG
+pipeline yet. See [CLAUDE.md](CLAUDE.md#status) for build/run/test commands.
